@@ -55,12 +55,15 @@ git clone https://github.com/wandyirawan/RND.git && cd RND
 # 2. Env
 cp .env.example .env   # lalu isi SESSION_SECRET dengan openssl rand -hex 32
 
-# 3. Install & jalan
-bun install
-bun run dev            # http://localhost:4025
+# 3. Install & jalan (atau pakai make: `make help` buat daftar perintah)
+make install
+make dev               # http://localhost:4025
 
 # 4. Bikin user (nggak ada register page — user via seed CLI)
-bun run seed admin@rnd.dev <password> admin
+make seed ARGS="admin@rnd.dev <password> admin"
+
+# 5. Import data dari spreadsheet
+make import ARGS="fixtures/rekap-asli.xlsx"
 ```
 
 `bun test` buat test suite (116 test: schema init, healthz, layout, error handler, auth login/logout/role gate/seed, dashboard, CRUD item, vendor & jadwal, import, viewer mode & share link).
