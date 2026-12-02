@@ -38,6 +38,7 @@ export function layout(opts: LayoutOpts): string {
     let count = "";
     if (s) {
       if (m.href === "/items") count = badge("total");
+      else if (m.href === "/vendors") count = badge("vendors");
       else if (m.href === "/schedule") count = badge("terlambat");
     }
     return `<li><a href="${m.href}"${m.label === opts.active ? ' class="menu-active"' : ""}><span>${m.icon}</span>${esc(m.label)}${count}</a></li>`;
@@ -90,6 +91,13 @@ ${items}
       </ul>
 ${quickFilters}
 ${newButton}
+      <div class="r-sync">
+        <div class="r-sync-title">Sinkronisasi Data</div>
+        <div class="r-row r-sync-row">
+          <span class="badge badge-success badge-sm">Stag &amp; Aktif</span>
+          <a href="https://github.com/wandyirawan/RND/blob/main/docs/IMPORT.md" target="_blank" rel="noopener">docs/IMPORT.md</a>
+        </div>
+      </div>
       <div class="r-sidebar-foot">R&amp;D · v0.1</div>
     </aside>
     <div class="r-main">

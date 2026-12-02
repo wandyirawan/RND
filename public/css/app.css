@@ -180,3 +180,97 @@
 
 /* Halaman daftar: header + aksi. */
 .r-page-head { margin-bottom: 1rem; }
+
+/* --- Rekap vendor & jadwal (#5) --- */
+
+/* Baris total kecil di bawah header tabel vendor. */
+.r-sub-head td {
+  font-size: 0.7rem;
+  opacity: 0.6;
+  border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);
+}
+
+/* Timeline 3 kolom: merah / kuning / hijau. */
+.r-sched-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .r-sched-grid { grid-template-columns: 1fr; }
+}
+.r-sched-col {
+  border-top: 3px solid var(--color-base-content);
+  padding-top: 0.5rem;
+  min-width: 0;
+}
+.r-col-red { border-color: var(--color-error); }
+.r-col-yellow { border-color: var(--color-warning); }
+.r-col-green { border-color: var(--color-success); }
+.r-sched-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.r-sched-head h2 { font-size: 0.9rem; font-weight: 700; }
+.r-sched-note { font-size: 0.7rem; opacity: 0.6; margin-bottom: 0.5rem; }
+.r-sched-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.r-sched-card {
+  background: var(--color-base-100);
+  border: 1px solid color-mix(in oklch, currentColor 10%, transparent);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  min-width: 0;
+}
+.r-sched-top { margin-bottom: 0.25rem; }
+.r-sched-item {
+  font-weight: 600;
+  white-space: pre-line; /* item boleh multiline */
+  overflow-wrap: anywhere;
+}
+.r-sched-desc {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin-top: 0.15rem;
+}
+.r-sched-vendor {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-sched-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+/* Item selesai: strikethrough + greyed. */
+.r-sched-done { opacity: 0.55; }
+.r-sched-done .r-sched-item { text-decoration: line-through; }
+.r-sched-empty { font-size: 0.8rem; opacity: 0.5; }
+
+/* Footer sidebar: status sinkronisasi data. */
+.r-sync {
+  margin-top: 0.75rem;
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+.r-sync-title {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+.r-sync-row { gap: 0.5rem; flex-wrap: wrap; }

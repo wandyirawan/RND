@@ -3,6 +3,9 @@ import { serveStatic } from "hono/bun";
 import { getDb } from "./db.ts";
 import { dashboard } from "./routes/dashboard.ts";
 import { items } from "./routes/items.ts";
+import { vendors } from "./routes/vendors.ts";
+import { schedule } from "./routes/schedule.ts";
+import { exportCsv } from "./routes/export.ts";
 import { auth } from "./routes/auth.ts";
 import { errorPage } from "./views/layout.ts";
 
@@ -15,6 +18,9 @@ app.use("/*", serveStatic({ root: "./public" }));
 
 app.route("/", dashboard);
 app.route("/items", items);
+app.route("/vendors", vendors);
+app.route("/schedule", schedule);
+app.route("/", exportCsv);
 app.route("/auth", auth);
 
 // Alias biar link "Login" di layout (→ /login) tetap nyambung ke halaman auth.

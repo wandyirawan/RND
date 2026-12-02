@@ -4,6 +4,7 @@ import type { SQLQueryBindings } from "bun:sqlite";
 import { getDb } from "../db.ts";
 import { getSession, hasRole, requireRole, type SessionUser } from "../auth.ts";
 import { getItemStats } from "../stats.ts";
+import { parseFilter, searchCond, statusCond, whereSql, STATUSES } from "../filters.ts";
 import { layout } from "../views/layout.ts";
 import {
   emptyFormState,
@@ -30,16 +31,13 @@ import { esc } from "../views/esc.ts";
 export const items = new Hono();
 
 const PAGE_SIZE = 50;
-const STATUSES: StatusKey[] = ["", "belum", "selesai", "due"];
 
 // ---------- query builder ----------
 
 type ListQuery = { status: StatusKey; q: string; page: number };
 
 function parseQuery(c: Context): ListQuery {
-  const rawStatus = c.req.query("status") ?? "";
-  const status = (STATUSES as string[]).includes(rawStatus) ? (rawStatus as StatusKey) : "";
-  const q = (c.req.query("q") ?? "").trim().slice(0, 100);
+  const { status, q } = parseFilter(c);
   const page = Math.max(1, Number.parseInt(c.req.query("page") ?? "1", 10) || 1);
   return { status, q, page };
 }
@@ -62,43 +60,9 @@ function queryFromReferer(c: Context): ListQuery {
   }
 }
 
-/** LIKE pattern aman: escape \, %, _ di input user. */
-function likePattern(q: string): string {
-  return `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
-}
-
-/** Kondisi pencarian (item/vendor/kategori/deskripsi) + arg-nya. */
-function searchCond(q: string): { sql: string; args: string[] } {
-  if (!q) return { sql: "", args: [] };
-  const pat = likePattern(q);
-  return {
-    sql:
-      `(item LIKE ? ESCAPE '\\' OR vendor LIKE ? ESCAPE '\\'` +
-      ` OR kategori LIKE ? ESCAPE '\\' OR deskripsi LIKE ? ESCAPE '\\')`,
-    args: [pat, pat, pat, pat],
-  };
-}
-
 /** Kondisi status (done / jatuh tempo) — tanpa arg. */
-function statusCond(status: StatusKey): string {
-  switch (status) {
-    case "belum":
-      return "done = 0";
-    case "selesai":
-      return "done = 1";
-    case "due":
-      return "done = 0 AND due_date IS NOT NULL AND due_date <> '' AND due_date < date('now')";
-    default:
-      return "";
-  }
-}
+// statusCond / searchCond / whereSql dipakai dari src/filters.ts (dipakai juga export.csv).
 
-function whereSql(conds: string[]): string {
-  const active = conds.filter(Boolean);
-  return active.length ? `WHERE ${active.join(" AND ")}` : "";
-}
-
-/** Susun opts partial #list-region. firstId = item baru → dipin di atas. */
 function buildOpts(user: SessionUser | null, query: ListQuery, firstId = 0): ListRegionOpts {
   const db = getDb();
   const canEdit = !!user && hasRole(user.role, "editor");
