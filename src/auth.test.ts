@@ -185,6 +185,77 @@ describe("POST /auth/login", () => {
   });
 });
 
+// ---------- login modal (HTMX) ----------
+
+describe("login modal HTMX", () => {
+  const hxLogin = async (email: string, password: string) =>
+    app.request("/auth/login", {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        "hx-request": "true",
+      },
+      body: new URLSearchParams({ email, password }),
+    });
+
+  test("GET /auth/login/modal → fragment <dialog> modal + form + slot error, tanpa doctype", async () => {
+    const res = await app.request("/auth/login/modal");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("<dialog");
+    expect(html).toContain('class="modal"');
+    expect(html).toContain('action="/auth/login"');
+    expect(html).toContain('id="login-error"');
+    // Fragment murni — bukan halaman penuh.
+    expect(html).not.toContain("<!doctype");
+    expect(html).not.toContain("<html");
+  });
+
+  test("POST HX sukses → 200 + HX-Redirect: / + cookie sesi (dialog hilang saat navigasi)", async () => {
+    const res = await hxLogin("admin@rnd.dev", "password-admin");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("hx-redirect")).toBe("/");
+    expect(res.headers.get("set-cookie") ?? "").toContain(`${SESSION_COOKIE}=`);
+  });
+
+  test("POST HX gagal → 401 + fragment error inline (modal tetap terbuka)", async () => {
+    const res = await hxLogin("admin@rnd.dev", "password-salah");
+    expect(res.status).toBe(401);
+    const html = await res.text();
+    expect(html).toContain("Email atau password salah");
+    expect(html).toContain("alert-error");
+    // Fragment error saja — bukan form/halaman penuh yang menutup modal.
+    expect(html).not.toContain("<!doctype");
+    expect(html).not.toContain("<form");
+  });
+
+  test("POST HX sukses → sesi valid lewat getSession", async () => {
+    const res = await hxLogin("editor@rnd.dev", "password-editor");
+    const probeRes = await whoami(cookieValue(res));
+    expect(await probeRes.json()).toEqual({ email: "editor@rnd.dev", role: "editor" });
+  });
+
+  test("sudah login → GET modal redirect ke /", async () => {
+    const res = await login("editor@rnd.dev", "password-editor");
+    const modal = await app.request("/auth/login/modal", {
+      headers: { cookie: `${SESSION_COOKIE}=${cookieValue(res)}` },
+      redirect: "manual",
+    });
+    expect(modal.status).toBe(302);
+    expect(modal.headers.get("location")).toBe("/");
+  });
+
+  test("trigger modal: banner & topbar anonymous hx-get /auth/login/modal, #modal-root ada di layout", async () => {
+    const html = await (await app.request("/")).text();
+    expect(html).toContain('hx-get="/auth/login/modal"');
+    expect(html).toContain('hx-target="#modal-root"');
+    expect(html).toContain('id="modal-root"');
+    // Fallback no-JS tetap menunjuk halaman login penuh.
+    expect(html).toContain('href="/auth/login"');
+    expect(html).toContain('href="/login"');
+  });
+});
+
 // ---------- logout ----------
 
 describe("POST /auth/logout", () => {

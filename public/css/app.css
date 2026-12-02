@@ -103,6 +103,9 @@
 
 .r-login-foot { font-size: 0.75rem; opacity: 0.6; }
 
+/* Modal login (#7) — slot error HTMX; kosong = nggak makan ruang card. */
+.r-login-error:empty { display: none; }
+
 /* --- Daftar item & dashboard (#4) --- */
 
 /* Sidebar: judul quick filter + tombol tambah. */

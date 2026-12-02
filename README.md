@@ -74,7 +74,7 @@ Role model: **admin ≥ editor ≥ viewer**. Viewer = public read (nggak wajib l
 
 - **Password** — argon2id bawaan Bun (`Bun.password.hash/verify`), tanpa dependency.
 - **Session** — cookie `rnd_session` (httpOnly, SameSite=Lax, path=/) berisi token acak 32 byte hex. Token disimpan **plain** di tabel `sessions` (keputusan sadar: tool internal, file DB di belakang app; kalau mau hardened, HMAC pakai `SESSION_SECRET`). Masa berlaku 30 hari, **sliding refresh** — sesi yang sudah berjalan > 24 jam diperpanjang otomatis tiap dipakai. Sesi expired dihapus saat dipakai & saat login.
-- **Halaman login** — `/auth/login` (alias `/login`): card centered daisyUI, error inline "Email atau password salah". Logout: `POST /auth/logout`.
+- **Halaman login** — `/auth/login` (alias `/login`): card centered daisyUI, error inline "Email atau password salah". Dari halaman app, link **Login** (topbar & banner viewer) buka **popup modal HTMX** (`GET /auth/login/modal`, fragment `<dialog>` di-swap ke `#modal-root`, close via tombol/backdrop; `href` tetap ada sebagai fallback no-JS). Sukses submit modal → `HX-Redirect: /` (navigasi penuh, user sudah login); gagal → 401, error inline di modal. Logout: `POST /auth/logout`.
 - **Seed CLI**:
 
 ```bash

@@ -78,13 +78,13 @@ ${quickFilter("/items?status=due", "Jatuh Tempo", s.terlambat)}
           <button type="submit" class="btn btn-sm">Logout</button>
         </form>
       </div>`
-    : `<div class="r-user"><a href="/login" class="btn btn-primary btn-sm">Login</a></div>`;
+    : `<div class="r-user"><a href="/login" hx-get="/auth/login/modal" hx-target="#modal-root" class="btn btn-primary btn-sm">Login</a></div>`;
 
   /** Banner kuning Mode Viewer — anonymous / role viewer (canEdit === false). */
   const viewerBanner = opts.canEdit === false
     ? `<div class="alert alert-warning r-viewer-banner" role="alert">
   <span>👁 Anda sedang mengakses dashboard dalam Mode Viewer (Baca Saja). Data hanya dapat diubah oleh tim yang berwenang.</span>
-  <a href="/auth/login" class="btn btn-sm">Login sebagai Editor / Admin</a>
+  <a href="/auth/login" hx-get="/auth/login/modal" hx-target="#modal-root" class="btn btn-sm">Login sebagai Editor / Admin</a>
 </div>`
     : "";
 
@@ -134,6 +134,7 @@ ${opts.content}
       </main>
     </div>
   </div>
+  <div id="modal-root"></div>
   <dialog id="item-modal" class="modal">
     <div class="modal-box"><div id="item-modal-body"></div></div>
     <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">close</button></form>

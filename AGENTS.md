@@ -30,7 +30,7 @@ Sibling: `pome` (referensi gaya), `jambu` (infra).
 - **Tombol mutasi** selalu di-gate server-side (`requireRole`) DAN disembunyikan di view (`canEdit`/`isAdmin` params) — dua-duanya, bukan salah satu.
 - **Salin link share** — tombol topbar (`#btn-share`) + handler inline di layout (`location.origin`), cuma untuk user login. Nggak ada route `/share`.
 - **Deploy** — kontrak jambu (port 4025, volume `rnd.db`, route Caddy `rnd.localhost`) didokumentasi di README "Deploy via jambu"; compose jambu sendiri JANGAN diedit dari repo ini (ticket terpisah).
-- **Login/logout** — route di `src/routes/auth.ts`: `GET/POST /auth/login`, `POST /auth/logout` (alias `GET /login`). Handler auth panggil `getDb()` langsung, jangan andelin middleware warm-up.
+- **Login/logout** — route di `src/routes/auth.ts`: `GET/POST /auth/login`, `GET /auth/login/modal` (fragment `<dialog>` HTMX, buka sebagai popup modal centered via `#modal-root` di layout; link banner/topbar pakai `hx-get` dengan `href` sebagai fallback no-JS), `POST /auth/logout` (alias `GET /login`). POST `/auth/login` deteksi `hx-request`: sukses → 200 + `HX-Redirect: /`, gagal → 401 fragment error (modal tetap terbuka); non-HTMX tetap 303 / re-render halaman. Handler auth panggil `getDb()` langsung, jangan andelin middleware warm-up.
 
 ## Role model
 
