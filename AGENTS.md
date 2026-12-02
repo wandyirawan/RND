@@ -21,6 +21,15 @@ Sibling: `pome` (referensi gaya), `jambu` (infra).
 - **Session** — token acak 32 byte hex di cookie `rnd_session` (httpOnly). Disimpan plain di tabel `sessions` (keputusan sadar, dokumentasi di `src/auth.ts`). TTL 30 hari + sliding refresh (sesi > 24 jam diperpanjang tiap dipakai).
 - **User dibuat via seed**, bukan register: `bun run seed <email> <password> <role>`. Nggak ada register page — jangan tambahkan.
 - **Role** — hierarki `admin ≥ editor ≥ viewer`. Cek role pakai `hasRole()` / middleware `requireRole("editor"|"admin")` dari `src/auth.ts` — JANGAN bandingkan string role manual. Ambil role dari user (`getSession(c)`), jangan hardcode di UI.
+- **Tech-debt disengaja** — auth lokal SQLite (users & sessions di file DB ini, token plain) = keputusan sadar buat tool internal standalone. Jalur upgrade kalau butuh IAM ekosistem Rumman: `users` → app terdaftar di **sanca**, `sessions` → JWT/JWKS via sanca. Dokumentasi & jangan diimplement sekarang.
+
+## Mode Viewer & share link (#6)
+
+- **Root URL = link share publik** — nggak ada token/route share; semua halaman GET public read.
+- **Banner Mode Viewer** dirender di `src/views/layout.ts` (`viewerBanner`) — muncul hanya kalau `canEdit === false` (anonymous / role viewer), bersama tombol "Login sebagai Editor / Admin" → `/auth/login`. Layout menerima `user` (email) + `role` + `canEdit` dari route; jangan hardcode.
+- **Tombol mutasi** selalu di-gate server-side (`requireRole`) DAN disembunyikan di view (`canEdit`/`isAdmin` params) — dua-duanya, bukan salah satu.
+- **Salin link share** — tombol topbar (`#btn-share`) + handler inline di layout (`location.origin`), cuma untuk user login. Nggak ada route `/share`.
+- **Deploy** — kontrak jambu (port 4025, volume `rnd.db`, route Caddy `rnd.localhost`) didokumentasi di README "Deploy via jambu"; compose jambu sendiri JANGAN diedit dari repo ini (ticket terpisah).
 - **Login/logout** — route di `src/routes/auth.ts`: `GET/POST /auth/login`, `POST /auth/logout` (alias `GET /login`). Handler auth panggil `getDb()` langsung, jangan andelin middleware warm-up.
 
 ## Role model
@@ -29,4 +38,4 @@ User role: `admin | editor | viewer` (CHECK constraint di schema). Viewer = publ
 
 ## Status
 
-- #1 scaffold ✅ — #2 auth ✅ — #4 CRUD item — #5 vendor & jadwal. Lihat README tabel status.
+- #1 scaffold ✅ — #2 auth ✅ — #3 import ✅ — #4 CRUD item ✅ — #5 vendor & jadwal ✅ — #6 share link viewer publik ✅. Lihat README tabel status.

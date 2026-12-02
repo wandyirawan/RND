@@ -1,6 +1,7 @@
 import { esc } from "./esc.ts";
 import { modalButton } from "./items.ts";
 import type { ItemStats } from "../stats.ts";
+import type { Role } from "../auth.ts";
 
 export type MenuItem = { href: string; label: string; icon: string; active?: boolean };
 
@@ -16,9 +17,12 @@ export type LayoutOpts = {
   active: string;
   content: string;
   user?: string;
+  /** Role user login (untuk chip topbar) — null/undefined = anonymous. */
+  role?: Role | null;
   /** Statistik item → badge menu + quick filter status di sidebar. */
   stats?: ItemStats;
-  /** editor+ → tampilkan tombol "+ Item Baru" di sidebar. */
+  /** editor+ → tampilkan tombol "+ Item Baru" di sidebar. `false` eksplisit
+   * (anonymous/viewer) → banner Mode Viewer tampil di atas konten. */
   canEdit?: boolean;
 };
 
@@ -63,8 +67,26 @@ ${quickFilter("/items?status=due", "Jatuh Tempo", s.terlambat)}
     : "";
 
   const userBox = opts.user
-    ? `<div class="r-user"><span class="badge badge-primary">${esc(opts.user)}</span></div>`
+    ? `<div class="r-user">
+        <button type="button" id="btn-share" class="btn btn-ghost btn-sm"
+          title="Salin URL dashboard (root) — link share publik, read-only">🔗 Salin link share</button>
+        <span class="r-chip" title="${esc(opts.user)}">
+          <span class="badge badge-primary badge-sm">${esc(opts.role ?? "viewer")}</span>
+          <span class="r-chip-email">${esc(opts.user)}</span>
+        </span>
+        <form method="post" action="/auth/logout" class="r-logout">
+          <button type="submit" class="btn btn-sm">Logout</button>
+        </form>
+      </div>`
     : `<div class="r-user"><a href="/login" class="btn btn-primary btn-sm">Login</a></div>`;
+
+  /** Banner kuning Mode Viewer — anonymous / role viewer (canEdit === false). */
+  const viewerBanner = opts.canEdit === false
+    ? `<div class="alert alert-warning r-viewer-banner" role="alert">
+  <span>👁 Anda sedang mengakses dashboard dalam Mode Viewer (Baca Saja). Data hanya dapat diubah oleh tim yang berwenang.</span>
+  <a href="/auth/login" class="btn btn-sm">Login sebagai Editor / Admin</a>
+</div>`
+    : "";
 
   return `<!doctype html>
 <html lang="id" data-theme="light">
@@ -98,6 +120,7 @@ ${newButton}
           <a href="https://github.com/wandyirawan/RND/blob/main/docs/IMPORT.md" target="_blank" rel="noopener">docs/IMPORT.md</a>
         </div>
       </div>
+      <div class="r-viewer-note">Mode Viewer terbuka untuk umum; perubahan data terkunci hingga user resmi login.</div>
       <div class="r-sidebar-foot">R&amp;D · v0.1</div>
     </aside>
     <div class="r-main">
@@ -106,6 +129,7 @@ ${newButton}
         <div class="navbar-end">${userBox}</div>
       </header>
       <main class="r-content">
+${viewerBanner}
 ${opts.content}
       </main>
     </div>
@@ -120,6 +144,18 @@ ${opts.content}
       var d = document.getElementById("item-modal");
       if (d && d.open) d.close();
     });
+    // Salin link share (root URL = read-only publik) → feedback di label tombol.
+    var shareBtn = document.getElementById("btn-share");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(window.location.origin).then(function () {
+          shareBtn.textContent = "✓ Link tersalin!";
+          setTimeout(function () {
+            shareBtn.textContent = "🔗 Salin link share";
+          }, 1500);
+        });
+      });
+    }
   </script>
 </body>
 </html>`;

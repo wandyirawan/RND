@@ -119,6 +119,7 @@ ${recentRows}
       title: "Dashboard",
       active: "Dashboard",
       user: user?.email,
+      role: user?.role,
       canEdit,
       stats,
       content: `<div class="stats shadow w-full r-stats-grid">

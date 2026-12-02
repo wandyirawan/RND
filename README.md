@@ -63,7 +63,7 @@ bun run dev            # http://localhost:4025
 bun run seed admin@rnd.dev <password> admin
 ```
 
-`bun test` buat test suite (29 test: schema init, healthz, layout, error handler, auth login/logout/role gate/seed).
+`bun test` buat test suite (116 test: schema init, healthz, layout, error handler, auth login/logout/role gate/seed, dashboard, CRUD item, vendor & jadwal, import, viewer mode & share link).
 
 ## Auth & role
 
@@ -79,6 +79,56 @@ bun run seed <email> <password> <role>   # role: viewer | editor | admin
 ```
 
 Email duplikat / role nggak dikenal / password < 8 karakter → ditolak dengan pesan (exit 1).
+
+## Mode Viewer & share link publik
+
+**Root URL app = link share-nya.** Nggak ada token, nggak ada route share khusus — bagi apa pun URL deployment-nya (mis. `https://rnd.localhost`), penerima langsung bisa lihat semua halaman read-only (Mode Viewer).
+
+- **Anonymous / role viewer** → semua halaman GET menampilkan banner kuning di atas konten: *"👁 Anda sedang mengakses dashboard dalam Mode Viewer (Baca Saja). Data hanya dapat diubah oleh tim yang berwenang."* + tombol **Login sebagai Editor / Admin** (`/auth/login`). Semua tombol mutasi disembunyikan (± Item Baru, Edit, Hapus, toggle done).
+- **Editor / admin login** → banner hilang, tombol CRUD muncul, dan topbar menampilkan chip user (email + role) + tombol **Logout**.
+- **Tombol "🔗 Salin link share"** (topbar, hanya untuk user login) menyalin `location.origin` — cara cepat bagi link read-only ke rekan tim.
+- Footer sidebar: *"Mode Viewer terbuka untuk umum; perubahan data terkunci hingga user resmi login."*
+
+> **Tech-debt disengaja** — auth lokal (users & sessions di SQLite ini, token disimpan plain) adalah keputusan sadar untuk tool internal standalone; lihat catatan di `src/auth.ts`. Jalur upgrade kalau app ini butuh IAM ekosistem Rumman: tabel `users` → app terdaftar di **sanca**, `sessions` → JWT/JWKS via sanca. Jangan diimplement sekarang.
+
+## Deploy via jambu
+
+RND ikut kontrak service Rumman — lihat `jambu/README` → bagian **Rumman Service Connections** (repo sibling `jambu`) untuk env var infra (NATS/Postgres/S3 — RND belum pakai; yang relevan cuma jaringan + Caddy).
+
+**Pola compose jambu** (template — compose jambu di-update di ticket terpisah, jangan diedit dari repo ini):
+
+```yaml
+# di compose jambu (jika/when ticket deploy jalan):
+services:
+  rnd:
+    build: ../RND            # atau image dari opsi Docker di bawah
+    container_name: rnd
+    environment:
+      PORT: "4025"
+      DB_PATH: /app/data/rnd.db
+      SESSION_SECRET: ${RND_SESSION_SECRET}   # openssl rand -hex 32, di .env jambu
+    volumes:
+      - rnd_data:/app/data   # SQLite rnd.db — satu file, ikut volume
+    networks: [rumman-dev]
+```
+
+- **Port** — `4025` (default `PORT` repo ini), konsisten dengan pola Rumman: salak 4002, pome 4021, granate 4004.
+- **Route Caddy** — tambahkan `rnd.localhost` → `rnd:4025` di route map `configs/caddy/Caddyfile` jambu (upstream = nama service + port internal, sesuai konvensi "Menambah route baru" di jambu/README). Sampai route-nya ditulis, `https://rnd.localhost` menjawab 502 — normal, sama seperti service Rumman lain yang belum join network `rumman-dev`.
+
+**Opsi Docker image** (kalau build dari repo, tanpa compose jambu) — satu Dockerfile:
+
+```dockerfile
+FROM oven/bun:slim
+WORKDIR /app
+COPY package.json bun.lock ./
+COPY src ./src
+COPY public ./public
+RUN bun install --production --frozen-lockfile
+ENV DB_PATH=/app/data/rnd.db
+CMD ["bun", "run", "src/index.ts"]
+```
+
+Bootstrap DB otomatis: schema idempotent (`CREATE TABLE IF NOT EXISTS`) dijalankan tiap boot dari `src/db.ts` — `COPY` source sudah termasuk `schema.sql`, jadi volume kosong pun langsung siap pakai. Mount volume `/app/data` biar `rnd.db` persisten.
 
 ## Aset vendored (tanpa CDN di runtime)
 
@@ -99,7 +149,8 @@ Upgrade aset = download versi baru, replace file, commit.
 | Auth & role (admin/editor/viewer) | ✅ | #2 |
 | Import xlsx/csv (canonical + toleran) & template | ✅ | #3 |
 | CRUD item procurement (HTMX partial) | ✅ | #4 |
-| Rekap vendor & jadwal jatuh tempo | 🔜 | #5 |
+| Rekap vendor & jadwal jatuh tempo | ✅ | #5 |
+| Share link viewer publik + deploy note | ✅ | #6 |
 
 ## Konfigurasi (.env)
 

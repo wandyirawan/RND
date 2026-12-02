@@ -58,6 +58,7 @@ schedule.get("/", (c) => {
       title: "Jadwal & Jatuh Tempo",
       active: "Jadwal & Jatuh Tempo",
       user: user?.email,
+      role: user?.role,
       canEdit: !!user && hasRole(user.role, "editor"),
       stats,
       content: schedulePage(groups, !!user && hasRole(user.role, "editor"), days),

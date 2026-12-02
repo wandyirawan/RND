@@ -248,6 +248,7 @@ function fullPage(user: SessionUser | null, opts: ListRegionOpts, stats: ReturnT
     title: "Daftar Item & Procurement",
     active: "Daftar Item & Procurement",
     user: user?.email,
+    role: user?.role,
     canEdit: !!user && hasRole(user.role, "editor"),
     stats,
     content: `${pageHead(!!user && hasRole(user.role, "editor"))}

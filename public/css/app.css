@@ -266,11 +266,39 @@
   margin-top: 0.75rem;
   font-size: 0.7rem;
   opacity: 0.75;
-}
-.r-sync-title {
+}.r-sync-title {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 0.25rem;
 }
 .r-sync-row { gap: 0.5rem; flex-wrap: wrap; }
+
+/* --- Mode Viewer & share link (#6) --- */
+
+/* Banner kuning di atas konten (anonymous / role viewer). */
+.r-viewer-banner { margin-bottom: 1rem; }
+
+/* Catatan footer sidebar di bawah blok Sinkronisasi. */
+.r-viewer-note {
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+/* Chip user di topbar: role badge + email (email panjang terpotong). */
+.r-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 18rem;
+}
+.r-chip-email {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-logout { margin: 0; }

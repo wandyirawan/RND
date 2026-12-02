@@ -34,6 +34,7 @@ vendors.get("/", (c) => {
       title: "Rekap Vendor & Bayar",
       active: "Rekap Vendor & Bayar",
       user: user?.email,
+      role: user?.role,
       canEdit: !!user && hasRole(user.role, "editor"),
       stats,
       content: vendorPage(rows),
