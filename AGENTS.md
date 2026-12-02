@@ -15,10 +15,18 @@ Sibling: `pome` (referensi gaya), `jambu` (infra).
 - **App export** — `export const app` (named, bukan default!) supaya Bun nggak auto-serve entri; server dijalankan di blok `import.meta.main`.
 - **Test** — `bun test`, pakai `app.request()` (tanpa live server). DB test pakai path tmp, jangan sentuh `rnd.db`.
 
+## Auth & seed
+
+- **Password** — argon2id via `Bun.password.hash/verify` (`src/auth.ts`). Jangan pernah simpan plaintext.
+- **Session** — token acak 32 byte hex di cookie `rnd_session` (httpOnly). Disimpan plain di tabel `sessions` (keputusan sadar, dokumentasi di `src/auth.ts`). TTL 30 hari + sliding refresh (sesi > 24 jam diperpanjang tiap dipakai).
+- **User dibuat via seed**, bukan register: `bun run seed <email> <password> <role>`. Nggak ada register page — jangan tambahkan.
+- **Role** — hierarki `admin ≥ editor ≥ viewer`. Cek role pakai `hasRole()` / middleware `requireRole("editor"|"admin")` dari `src/auth.ts` — JANGAN bandingkan string role manual. Ambil role dari user (`getSession(c)`), jangan hardcode di UI.
+- **Login/logout** — route di `src/routes/auth.ts`: `GET/POST /auth/login`, `POST /auth/logout` (alias `GET /login`). Handler auth panggil `getDb()` langsung, jangan andelin middleware warm-up.
+
 ## Role model
 
-User role: `admin | editor | viewer` (CHECK constraint di schema). Implementasi auth menyusul di #2 — JANGAN hardcode role di UI, ambil dari user.
+User role: `admin | editor | viewer` (CHECK constraint di schema). Viewer = public read, nggak wajib login. Halaman tulis (#4/#5) pakai `requireRole("editor")` / `requireRole("admin")`.
 
 ## Status
 
-- #1 scaffold ✅ — #2 auth — #4 CRUD item — #5 vendor & jadwal. Lihat README tabel status.
+- #1 scaffold ✅ — #2 auth ✅ — #4 CRUD item — #5 vendor & jadwal. Lihat README tabel status.

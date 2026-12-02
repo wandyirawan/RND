@@ -33,7 +33,9 @@ RND/
 │   ├── index.ts          # Hono app + error handler (/healthz, API vs HTML)
 │   ├── db.ts             # bun:sqlite init + schema bootstrap
 │   ├── schema.sql        # DDL idempotent (CREATE TABLE IF NOT EXISTS)
-│   ├── routes/           # modul per halaman (dashboard, items, vendors, ...)
+│   ├── auth.ts           # password argon2id, session cookie, requireRole
+│   ├── seed.ts           # CLI `bun run seed <email> <password> <role>`
+│   ├── routes/           # modul per halaman (dashboard, auth, items, ...)
 │   └── views/            # layout.ts (shell HTML) + esc.ts (escape helper)
 ├── public/
 │   ├── htmx.min.js       # vendored dari unpkg (htmx.org@2.0.7)
@@ -56,9 +58,27 @@ cp .env.example .env   # lalu isi SESSION_SECRET dengan openssl rand -hex 32
 # 3. Install & jalan
 bun install
 bun run dev            # http://localhost:4025
+
+# 4. Bikin user (nggak ada register page — user via seed CLI)
+bun run seed admin@rnd.dev <password> admin
 ```
 
-`bun test` buat test suite (10 test: schema init, healthz, layout, error handler).
+`bun test` buat test suite (29 test: schema init, healthz, layout, error handler, auth login/logout/role gate/seed).
+
+## Auth & role
+
+Role model: **admin ≥ editor ≥ viewer**. Viewer = public read (nggak wajib login); halaman tulis (#4/#5) dipasang gate `requireRole("editor")` / `requireRole("admin")`.
+
+- **Password** — argon2id bawaan Bun (`Bun.password.hash/verify`), tanpa dependency.
+- **Session** — cookie `rnd_session` (httpOnly, SameSite=Lax, path=/) berisi token acak 32 byte hex. Token disimpan **plain** di tabel `sessions` (keputusan sadar: tool internal, file DB di belakang app; kalau mau hardened, HMAC pakai `SESSION_SECRET`). Masa berlaku 30 hari, **sliding refresh** — sesi yang sudah berjalan > 24 jam diperpanjang otomatis tiap dipakai. Sesi expired dihapus saat dipakai & saat login.
+- **Halaman login** — `/auth/login` (alias `/login`): card centered daisyUI, error inline "Email atau password salah". Logout: `POST /auth/logout`.
+- **Seed CLI**:
+
+```bash
+bun run seed <email> <password> <role>   # role: viewer | editor | admin
+```
+
+Email duplikat / role nggak dikenal / password < 8 karakter → ditolak dengan pesan (exit 1).
 
 ## Aset vendored (tanpa CDN di runtime)
 
@@ -76,7 +96,7 @@ Upgrade aset = download versi baru, replace file, commit.
 | Fitur | Status | Issue |
 |---|---|---|
 | Scaffold (Bun+Hono+HTMX+daisyUI+SQLite) | ✅ | #1 |
-| Auth & role (admin/editor/viewer) | 🔜 | #2 |
+| Auth & role (admin/editor/viewer) | ✅ | #2 |
 | CRUD item procurement (HTMX partial) | 🔜 | #4 |
 | Rekap vendor & jadwal jatuh tempo | 🔜 | #5 |
 

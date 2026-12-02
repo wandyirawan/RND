@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { getDb } from "./db.ts";
 import { dashboard } from "./routes/dashboard.ts";
+import { auth } from "./routes/auth.ts";
 import { errorPage } from "./views/layout.ts";
 
 // Named export (bukan default) supaya Bun nggak auto-serve entri ini
@@ -12,6 +13,10 @@ export const app = new Hono();
 app.use("/*", serveStatic({ root: "./public" }));
 
 app.route("/", dashboard);
+app.route("/auth", auth);
+
+// Alias biar link "Login" di layout (→ /login) tetap nyambung ke halaman auth.
+app.get("/login", (c) => c.redirect("/auth/login"));
 
 app.get("/healthz", (c) => c.json({ status: "ok" }));
 

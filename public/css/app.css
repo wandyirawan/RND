@@ -79,3 +79,26 @@
 .r-hidden { display: none; }
 
 .r-table-wrap { overflow-x: auto; }
+
+/* Login page (#2) — card centered, tanpa sidebar. */
+.r-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.r-login-card { width: 22rem; }
+
+.r-login-card .card-body { gap: 0.75rem; }
+
+.r-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.r-field .input { width: 100%; }
+
+.r-login-foot { font-size: 0.75rem; opacity: 0.6; }
