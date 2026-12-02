@@ -1,0 +1,81 @@
+/* Glue layout di atas daisyUI (daisyui.css = komponen + tema, tanpa utility Tailwind). */
+
+.r-app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.r-sidebar {
+  width: 16rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border-right: 1px solid color-mix(in oklch, currentColor 10%, transparent);
+}
+
+.r-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.r-logo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.r-brand-name { font-weight: 700; }
+.r-brand-sub { font-size: 0.75rem; opacity: 0.6; }
+
+.r-sidebar-foot {
+  margin-top: auto;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+
+.r-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.r-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.r-user { display: flex; align-items: center; gap: 0.5rem; }
+
+.r-title { font-size: 1.125rem; font-weight: 600; }
+
+.r-card-narrow { max-width: 32rem; }
+
+.r-shadow { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); }
+
+.r-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.r-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.r-grow { flex: 1; }
+.r-hidden { display: none; }
+
+.r-table-wrap { overflow-x: auto; }

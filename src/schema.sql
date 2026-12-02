@@ -1,0 +1,34 @@
+-- RND schema — idempotent, dijalankan tiap boot (CREATE TABLE IF NOT EXISTS).
+-- Uang = rupiah integer (tanpa desimal). Waktu = TEXT ISO.
+
+CREATE TABLE IF NOT EXISTS users (
+  email         TEXT PRIMARY KEY,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL CHECK (role IN ('admin', 'editor', 'viewer')),
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token      TEXT PRIMARY KEY,
+  user_email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
+
+CREATE TABLE IF NOT EXISTS procurement_items (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  item       TEXT NOT NULL,
+  kategori   TEXT,
+  deskripsi  TEXT,
+  vendor     TEXT,
+  qty        INTEGER NOT NULL DEFAULT 1,
+  harga      INTEGER NOT NULL DEFAULT 0,
+  due_date   TEXT,
+  done       INTEGER NOT NULL DEFAULT 0,
+  notes      TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_done ON procurement_items(done);
+CREATE INDEX IF NOT EXISTS idx_procurement_due ON procurement_items(due_date);
