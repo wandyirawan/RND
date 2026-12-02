@@ -97,6 +97,7 @@ Upgrade aset = download versi baru, replace file, commit.
 |---|---|---|
 | Scaffold (Bun+Hono+HTMX+daisyUI+SQLite) | ✅ | #1 |
 | Auth & role (admin/editor/viewer) | ✅ | #2 |
+| Import xlsx/csv (canonical + toleran) & template | ✅ | #3 |
 | CRUD item procurement (HTMX partial) | 🔜 | #4 |
 | Rekap vendor & jadwal jatuh tempo | 🔜 | #5 |
 

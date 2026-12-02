@@ -7,9 +7,12 @@
     "dev": "bun run --watch src/index.ts",
     "start": "bun run src/index.ts",
     "test": "bun test",
-    "seed": "bun run src/seed.ts"
+    "seed": "bun run src/seed.ts",
+    "import": "bun run src/import/cli.ts import",
+    "template": "bun run src/import/cli.ts template"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "hono": "^4.10.7"
   },
   "devDependencies": {
