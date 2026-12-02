@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { getDb } from "./db.ts";
 import { dashboard } from "./routes/dashboard.ts";
+import { items } from "./routes/items.ts";
 import { auth } from "./routes/auth.ts";
 import { errorPage } from "./views/layout.ts";
 
@@ -13,6 +14,7 @@ export const app = new Hono();
 app.use("/*", serveStatic({ root: "./public" }));
 
 app.route("/", dashboard);
+app.route("/items", items);
 app.route("/auth", auth);
 
 // Alias biar link "Login" di layout (→ /login) tetap nyambung ke halaman auth.

@@ -1,4 +1,6 @@
 import { esc } from "./esc.ts";
+import { modalButton } from "./items.ts";
+import type { ItemStats } from "../stats.ts";
 
 export type MenuItem = { href: string; label: string; icon: string; active?: boolean };
 
@@ -14,13 +16,50 @@ export type LayoutOpts = {
   active: string;
   content: string;
   user?: string;
+  /** Statistik item → badge menu + quick filter status di sidebar. */
+  stats?: ItemStats;
+  /** editor+ → tampilkan tombol "+ Item Baru" di sidebar. */
+  canEdit?: boolean;
 };
+
+/** Link quick-filter status (sidebar) — label + count. */
+function quickFilter(href: string, label: string, count: number): string {
+  return `<li><a href="${href}">
+    <span>${label}</span><span class="badge badge-sm badge-ghost">${count}</span></a></li>`;
+}
 
 /** Shell HTML server-rendered: sidebar + topbar + daisyUI + HTMX (vendored, tanpa CDN). */
 export function layout(opts: LayoutOpts): string {
-  const items = MENU.map(
-    (m) => `<li><a href="${m.href}"${m.label === opts.active ? ' class="menu-active"' : ""}><span>${m.icon}</span>${esc(m.label)}</a></li>`,
-  ).join("\n");
+  const s = opts.stats;
+  const badge = (key: keyof ItemStats) =>
+    s ? `<span class="badge badge-sm badge-ghost">${s[key]}</span>` : "";
+
+  const items = MENU.map((m) => {
+    let count = "";
+    if (s) {
+      if (m.href === "/items") count = badge("total");
+      else if (m.href === "/schedule") count = badge("terlambat");
+    }
+    return `<li><a href="${m.href}"${m.label === opts.active ? ' class="menu-active"' : ""}><span>${m.icon}</span>${esc(m.label)}${count}</a></li>`;
+  }).join("\n");
+
+  const quickFilters = s
+    ? `<div class="r-quick-title">Status</div>
+      <ul class="menu menu-sm bg-base-100 rounded-box">
+${quickFilter("/items", "Semua", s.total)}
+${quickFilter("/items?status=belum", "Belum Selesai", s.belum)}
+${quickFilter("/items?status=selesai", "Selesai", s.selesai)}
+${quickFilter("/items?status=due", "Jatuh Tempo", s.terlambat)}
+      </ul>`
+    : "";
+
+  const newButton = opts.canEdit
+    ? `<div class="r-newbtn">${modalButton({
+        url: "/items/new",
+        label: "+ Item Baru",
+        classes: "btn btn-primary btn-sm w-full",
+      })}</div>`
+    : "";
 
   const userBox = opts.user
     ? `<div class="r-user"><span class="badge badge-primary">${esc(opts.user)}</span></div>`
@@ -49,6 +88,8 @@ export function layout(opts: LayoutOpts): string {
       <ul class="menu menu-lg bg-base-100 rounded-box">
 ${items}
       </ul>
+${quickFilters}
+${newButton}
       <div class="r-sidebar-foot">R&amp;D · v0.1</div>
     </aside>
     <div class="r-main">
@@ -61,6 +102,17 @@ ${opts.content}
       </main>
     </div>
   </div>
+  <dialog id="item-modal" class="modal">
+    <div class="modal-box"><div id="item-modal-body"></div></div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">close</button></form>
+  </dialog>
+  <script>
+    // Sukses mutasi (HTMX HX-Trigger) → tutup modal.
+    document.body.addEventListener("rnd:modal-close", function () {
+      var d = document.getElementById("item-modal");
+      if (d && d.open) d.close();
+    });
+  </script>
 </body>
 </html>`;
 }

@@ -102,3 +102,81 @@
 .r-field .input { width: 100%; }
 
 .r-login-foot { font-size: 0.75rem; opacity: 0.6; }
+
+/* --- Daftar item & dashboard (#4) --- */
+
+/* Sidebar: judul quick filter + tombol tambah. */
+.r-quick-title {
+  margin: 0.75rem 0.25rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+}
+
+.r-newbtn { margin-top: 0.75rem; }
+.r-sidebar .menu { width: 100%; }
+.r-sidebar .badge { margin-left: auto; }
+
+/* Stat dashboard — angka rupiah panjang perlu font lebih kecil. */
+.r-stats-grid { margin-bottom: 1rem; }
+.r-stat { min-width: 9rem; }
+.r-stat-value { font-size: 1.5rem; font-weight: 700; }
+.r-stat-warn .r-stat-value { color: var(--color-warning); }
+.r-stat-ok .r-stat-value { color: var(--color-success); }
+.r-stat-late .r-stat-value { color: var(--color-error); }
+
+/* Tabel — sel monospace-ish angka & teks panjang terpotong + tooltip. */
+.r-nowrap { white-space: nowrap; }
+.r-num { font-variant-numeric: tabular-nums; }
+.r-truncate {
+  display: inline-block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.r-sub {
+  font-size: 0.7rem;
+  opacity: 0.6;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-done { cursor: pointer; }
+
+/* Filter bar: tabs status + search. */
+.r-filterbar { margin-bottom: 0.75rem; }
+.r-search { min-width: 16rem; }
+.r-pagebar { margin-top: 0.75rem; }
+
+/* Modal form item. */
+.r-modal-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.r-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.75rem;
+}
+@media (max-width: 640px) {
+  .r-form-grid { grid-template-columns: 1fr; }
+}
+.r-field .r-span2 { grid-column: span 2; }
+.r-field.r-span2 { grid-column: span 2; }
+.r-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.r-error { color: var(--color-error); font-size: 0.7rem; }
+.r-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Halaman daftar: header + aksi. */
+.r-page-head { margin-bottom: 1rem; }
