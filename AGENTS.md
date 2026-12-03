@@ -11,6 +11,7 @@ Sibling: `pome` (referensi gaya), `jambu` (infra).
 - **Aset vendored** — `public/htmx.min.js` & `public/css/daisyui.css` di-commit; jangan pakai CDN link. Cara upgrade ada di README.
 - **CSS** — pakai kelas daisyUI (komponen/tema); glue layout di `public/css/app.css` dengan prefix `r-`. Tailwind utility (`flex`, `hidden`) **tidak tersedia**.
 - **Escaping** — semua interpolasi user-data ke HTML lewat `esc()` (`src/views/esc.ts`).
+- **Modal item (`#item-modal`)** — dibuka/ditutup lewat listener `htmx:afterSwap` global di `src/views/layout.ts` (isi swap ada form → `showModal()`, kosong → `close()`). JANGAN pakai `hx-on::after-swap` di tombol: event bubble dari target swap, bukan dari tombol, jadi nggak akan nyala.
 - **Env** — baca dari `process.env` (Bun auto-load `.env`): `PORT` (4025), `DB_PATH` (`./rnd.db`), `SESSION_SECRET`. Jangan commit `.env` / `rnd.db` (sudah di .gitignore).
 - **App export** — `export const app` (named, bukan default!) supaya Bun nggak auto-serve entri; server dijalankan di blok `import.meta.main`.
 - **Test** — `bun test`, pakai `app.request()` (tanpa live server). DB test pakai path tmp, jangan sentuh `rnd.db`.

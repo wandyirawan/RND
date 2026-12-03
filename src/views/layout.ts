@@ -145,6 +145,21 @@ ${opts.content}
       var d = document.getElementById("item-modal");
       if (d && d.open) d.close();
     });
+    // Buka modal item: htmx:afterSwap ke-trigger di elemen yang di-swap
+    // (#item-modal-body) dan bubble ke body — hx-on di tombol TAK PERNAH
+    // kena karena tombol bukan leluhur target swap.
+    document.body.addEventListener("htmx:afterSwap", function (evt) {
+      var t = evt.detail && evt.detail.target;
+      if (!t || t.id !== "item-modal-body") return;
+      var d = document.getElementById("item-modal");
+      // Sumber kebenaran = isi swap: ada form → buka modal (form baru/edit);
+      // kosong (respons mutasi sukses, isinya cuma oob list) → tutup modal.
+      if (t.querySelector("form")) {
+        if (d && !d.open) d.showModal();
+      } else if (d && d.open) {
+        d.close();
+      }
+    });
     // Salin link share (root URL = read-only publik) → feedback di label tombol.
     var shareBtn = document.getElementById("btn-share");
     if (shareBtn) {

@@ -49,7 +49,7 @@ export function modalButton(
 ): string {
   return `<button type="button" class="${attrs.classes}"
     hx-get="${esc(attrs.url)}" hx-target="#item-modal-body" hx-swap="innerHTML"
-    hx-on::after-swap="document.getElementById('item-modal').showModal()">${esc(attrs.label)}</button>`;
+    >${esc(attrs.label)}</button>`;
 }
 
 // ---------- baris tabel ----------
