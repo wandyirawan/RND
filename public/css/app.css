@@ -104,6 +104,9 @@
 .r-login-foot { font-size: 0.75rem; opacity: 0.6; }
 
 /* Modal login (#7) — slot error HTMX; kosong = nggak makan ruang card. */
+.r-login-box { max-width: 24rem; padding: 0; position: relative; }
+.modal::backdrop { background: rgb(0 0 0 / 0.4); }
+.r-login-close { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; }
 .r-login-error:empty { display: none; }
 
 /* --- Daftar item & dashboard (#4) --- */

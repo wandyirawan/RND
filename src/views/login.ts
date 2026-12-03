@@ -26,7 +26,9 @@ export function loginForm(opts: { error?: string; modal?: boolean } = {}): strin
       ? loginError(opts.error)
       : "";
 
-  return `<form method="post" action="/auth/login"${hx} class="card bg-base-100 r-login-card shadow-xl">
+  // Di modal, modal-box sudah jadi kartunya: tanpa card + shadow kedua.
+  const cls = opts.modal ? "r-login-modal" : "card bg-base-100 r-login-card shadow-xl";
+  return `<form method="post" action="/auth/login"${hx} class="${cls}">
       <div class="card-body">
         <div class="r-brand">
           <span class="r-logo">R</span>
@@ -52,16 +54,15 @@ export function loginForm(opts: { error?: string; modal?: boolean } = {}): strin
 
 /**
  * Modal login HTMX — fragment `<dialog class="modal">` (daisyUI, centered)
- * untuk di-swap ke `#modal-root`. State `open` sudah disertakan supaya tampil
- * begitu di-swap; tombol Tutup & backdrop cukup `close()` (tanpa framework).
+ * untuk di-swap ke `#modal-root`. Dibuka lewat showModal() saat di-load HTMX
+ * (di tengah, top layer); tombol ✕ & backdrop cukup `close()` (tanpa framework).
  */
 export function loginModal(opts: { error?: string } = {}): string {
-  return `<dialog open class="modal">
-  <div class="modal-box">
+  // showModal() (bukan atribut open): dialog masuk top layer, di tengah layar + backdrop gelap.
+  return `<dialog class="modal" hx-on::load="this.showModal()" onclose="this.remove()">
+  <div class="modal-box r-login-box">
+    <button type="button" class="btn btn-sm btn-circle btn-ghost r-login-close" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button>
     ${loginForm({ error: opts.error, modal: true })}
-    <div class="modal-action">
-      <button type="button" class="btn btn-sm" onclick="this.closest('dialog').close()">Tutup</button>
-    </div>
   </div>
   <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">close</button></form>
 </dialog>`;
